@@ -131,7 +131,7 @@ pushed = False
 if branch:
     ok, out = git("ls-remote", "--heads", "origin", branch)
     pushed = ok and bool(out)
-add("分支已推送", pushed, "未在 origin 找到")
+add("分支已推送", pushed, "" if pushed else "未在 origin 找到")
 
 print(f"任务 {task_id}（{t.get('owner')} / {t.get('module')}）\n")
 allpass = True
