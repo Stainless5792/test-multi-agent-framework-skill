@@ -157,7 +157,7 @@ tasks:
     title: "module-b 单测夹具切到契约入口，脱离 A 的 mock"
     module: module-b
     owner: worker-module-b
-    state: review
+    state: done
     deps: [TASK-MODULE-B-001]
     contracts: [contracts/module-b/v1.yaml, contracts/module-a/v1.yaml]
     allowed_paths:
@@ -250,4 +250,5 @@ tasks:
       - bash scripts/ownership-check.sh origin/main HEAD --owner worker-module-a
     deliverables: [branch, report]
     mock: { needed: false, path: null }
-    blocked_by: "TASK-MODULE-B-002 必须先合并；否则 B 的单元套件会因夹具指向被删文件而变红"
+    blocked_by: null
+    note: "阻塞已解除：TASK-MODULE-B-002 已合并（PR #4 → dcb0436），删 mock 后 B 套件 43 passed。开工前契约要删 mocks 节，先受理提案。"
