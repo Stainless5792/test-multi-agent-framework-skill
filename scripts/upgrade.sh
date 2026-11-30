@@ -86,8 +86,14 @@ if apply and not allow_dirty:
             dirty_files.append(pth)
     except Exception:
         pass
+    # .framework-new / *.bak-* 是上一次升级留下的产物，重跑时不该阻塞。
+    artifacts = (".framework-new", ".bak-")
+    def is_artifact(p):
+        base = os.path.basename(p)
+        return any(base.endswith(sfx) or sfx in base for sfx in artifacts)
     unexpected = [d for d in dirty_files
-                  if d not in managed_dests and not d.startswith(".agent/logs/")]
+                  if d not in managed_dests and not d.startswith(".agent/logs/")
+                  and not is_artifact(d)]
     if unexpected:
         print("工作区有与本次升级无关的未提交改动，已停止（升级会与别人正在写的改动混在一起）：\n")
         for d in unexpected[:15]:

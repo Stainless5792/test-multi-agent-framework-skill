@@ -1,8 +1,8 @@
 {
   "framework": "multi-agent-framework",
-  "version": "2.25.0",
+  "version": "2.26.0",
   "agents_block": "96f3c18e77624e483cbe513bc01c25d667f61f190f3b50327322eabc3c6cb00f",
-  "upgraded_at": "2026-11-30T11:20:04Z",
+  "upgraded_at": "2026-11-30T11:28:06Z",
   "files": {
     "scripts/contract-check.sh": "e8b41b671d1d60e5a1c52238b3b43cd706c94469698464928902dcfdacc4f4b0",
     "scripts/ownership-check.sh": "e101ea4356d0f5267353aadcf1dd16e92b4793987f374e11bfc9853ff12b086f",
@@ -13,7 +13,7 @@
     "scripts/merge-ready.sh": "4c63e5ddc4f6839288e451882ad76fe0fadff41819b47e457bc0ca856cf089e3",
     "scripts/add-worker.sh": "214d9eae1826f9c0d76782c7d66eb5919b713c2571aa0afc619397b4018a2920",
     "scripts/dispatch-worker.sh": "9db671496fcc9f7a55f19fe1489e622053a8a78ce9c7fabe68c8b41ff24d6e99",
-    "scripts/upgrade.sh": "805782547b40a82aeee3aaef27d9437fe8e8e489a76702db2e77f122cdc75a0c",
+    "scripts/upgrade.sh": "b0a5c17f18cc543c3d5708f9c975c82458f0fc9f0ef297506b1a9a2726611d87",
     "docs/agents/worker-template.md": "8d95992ebae51ee72d43bfee7d93e80a92841d57ce6cbeb96be77dc4493d9cd5",
     "docs/protocol/agent-protocol.md": "a487180e1230e3e4ceeffba4c43e1fd27136374bf6125bcfd8e6686920c83da5",
     "docs/protocol/task-state-machine.md": "c5cf41840e040e79f1305d15adf198cd02c0a58519575292e5e34962ad73b775",
