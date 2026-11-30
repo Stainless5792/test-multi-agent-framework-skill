@@ -10,6 +10,7 @@
 #   --base REF         worktree 起点，默认 HEAD
 #   --no-worktree      不建 worktree，直接在项目根启动
 #   --allow-unready    任务状态不是 ready 也放行（应急用）
+#   --auto             给 opencode run 加 --auto（ask 变 allow，deny 仍生效）；worker 一般不需要
 #   --run              真正执行：建 worktree 并打开 iTerm2 标签页
 #   --print-script F   把 AppleScript 另存为 F，便于检查
 #   -h, --help         显示本帮助
@@ -27,6 +28,7 @@ WORKTREE=""
 BASE="HEAD"
 NO_WORKTREE=0
 ALLOW_UNREADY=0
+AUTO=0
 RUN=0
 SCRIPT_OUT=""
 
@@ -43,9 +45,10 @@ while [ $# -gt 0 ]; do
     --base)           BASE="${2:-}"; shift 2 ;;
     --no-worktree)    NO_WORKTREE=1; shift ;;
     --allow-unready)  ALLOW_UNREADY=1; shift ;;
+    --auto)           AUTO=1; shift ;;
     --run)            RUN=1; shift ;;
     --print-script)   SCRIPT_OUT="${2:-}"; shift 2 ;;
-    -h|--help)        sed -n '2,18p' "$0"; exit 0 ;;
+    -h|--help)        sed -n '2,19p' "$0"; exit 0 ;;
     *)                die "未知参数: $1（--help 看用法）" ;;
   esac
 done
@@ -196,7 +199,13 @@ fi
 # ---- 组装命令与 AppleScript --------------------------------------------------
 shq() { printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\\\\''/g")"; }
 
-run_cmd="cd $(shq "$TARGET_DIR") && opencode run --agent $(shq "$WORKER") --title $(shq "$TASK") \"\$(cat $(shq "$packet_final"))\""
+auto_arg=""
+if [ "$AUTO" -eq 1 ]; then
+  auto_arg="--auto "
+  warn "--auto 会把 ask 变成 allow（deny 仍生效）；确认该 agent 的 deny 名单足够"
+fi
+
+run_cmd="cd $(shq "$TARGET_DIR") && opencode run ${auto_arg}--agent $(shq "$WORKER") --title $(shq "$TASK") \"\$(cat $(shq "$packet_final"))\""
 
 as_escape() { printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'; }
 

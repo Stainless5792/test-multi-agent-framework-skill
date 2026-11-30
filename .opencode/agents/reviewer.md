@@ -7,7 +7,7 @@ permissions:
     effect: deny
   - action: shell
     resource: "*"
-    effect: ask
+    effect: deny
   - action: shell
     resource: "git status*"
     effect: allow
@@ -31,6 +31,9 @@ permissions:
     effect: allow
   - action: shell
     resource: "bash scripts/ownership-check.sh*"
+    effect: allow
+  - action: shell
+    resource: ".venv/bin/python -m pytest *"
     effect: allow
   - action: shell
     resource: "git push*"
@@ -68,6 +71,19 @@ permissions:
 - 未验证的门禁写 `NOT_VERIFIED` 与原因，不得默认为通过。
 - 有 Blocker 或未被接受的 High 时，不得给 APPROVE。
 - 发现「两个 Agent 互相读源码」「共享路径双写」这类协作问题，单独列为 High。
+
+## 无交互会话（headless）
+
+`opencode run`、CI、iTerm2 标签页这类没有客户端的会话里，权限 `ask` 会被直接拒绝。
+本 agent 的 shell 基线是 `deny` + 精确白名单，因此：
+
+- 只能跑：只读 git、`scripts/contract-check.sh`、`scripts/ownership-check.sh`、
+  `.venv/bin/python -m pytest`。
+- 不要探测 `uv --version`、`python3 --version`，没有信息量且会被拒。
+- 测试用 `.venv/bin/python -m pytest -p no:cacheprovider <paths>`，避免缓存污染 worktree。
+- 不要 `uv run`（会写 `.venv`/`uv.lock`，让「工作区干净」失败），不要复制整个 worktree，
+  不要 `mkdir`；需要隔离时用 `git show`/`git diff` 读，不落地。
+- 命令被拒不要换写法重试，直接写进 `NOT_VERIFIED` 与原因。
 
 ## 收尾格式（必须）
 
