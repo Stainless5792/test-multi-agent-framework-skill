@@ -73,6 +73,7 @@ backlog → analyzing → ready → in_progress → review → integration → d
 Mock 的三个要求：
 
 - 放在 `contracts/<module>/mocks/`，与契约同目录，跟着契约版本走。
+- 上游实现合入后可删：删除 mock 与契约的 `mocks` 节都需要提案受理，并确认下游已切到 `implementation` 入口。
 - 字段、枚举、错误码必须与契约一致，由契约测试兜底。
 - 替换为真实实现时，删除 Mock 文件，别留两套。
 

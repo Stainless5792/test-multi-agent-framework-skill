@@ -7,7 +7,7 @@
 ```
 contracts/<module>/v1.yaml          # 当前版本
 contracts/<module>/v0.yaml          # 兼容窗口内的旧版本（仅 breaking 变更时保留）
-contracts/<module>/mocks/           # 下游用的 mock，必须与契约同源
+contracts/<module>/mocks/           # 可选脚手架：下游在上游合入前的替身，必须与契约同源；上游合入后删
 contracts/<module>/proposals/<id>.md
 contracts/<module>/CHANGELOG.md
 ```
@@ -65,6 +65,7 @@ error_surface:                 # 业务失败怎么交到调用方
   attributes: [code, http_status, retryable]
   code_domain: error_codes
 
+# 可选：只有下游要在实现合入前开工才填
 mocks:
   path: contracts/user/mocks/user_service.py
 

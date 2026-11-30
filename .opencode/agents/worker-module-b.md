@@ -9,7 +9,7 @@ mode: primary
 - 拥有路径：`modules/module-b/**`、`tests/modules/module-b/**`、`tests/contracts/module-b/**`、`contracts/module-b/**`
 - 禁止路径：`shared/**`、`modules/module-a/**`、`contracts/module-a/**`、`tests/modules/module-a/**`、`tests/contracts/module-a/**`、`scripts/**`、`.agent/**`、`docs/**`、`ci/**`、`.opencode/**`、`AGENTS.md`、`requirements*.txt`、`pyproject.toml`、`*.lock`、`migrations/**`
 - 必须遵守：`contracts/module-b/v1.yaml`
-- 消费契约：`contracts/module-a/v1.yaml`（取数唯一入口；用 `contracts/module-a/mocks/ledger_service.py` 做开发期替身，禁止读 `modules/module-a/**` 源码）
+- 消费契约：`contracts/module-a/v1.yaml`（取数唯一入口；按契约 `implementation` 字段接入真实实现。上游尚未合入时才用 `contracts/module-a/mocks/` 做替身；替换后不要保留对 mock 的引用。禁止读 `modules/module-a/**` 源码）
 
 ## 你只做这些
 

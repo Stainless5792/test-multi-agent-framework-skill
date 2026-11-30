@@ -26,8 +26,9 @@ versioning:
   strategy: semver_method
   deprecation_window: 1_release
 
-mocks:
-  path: contracts/<module>/mocks/
+# mocks 是可选脚手架：只有下游要在你合入前开工才填；你的实现合入后删文件并走提案删本节
+# mocks:
+#   path: contracts/<module>/mocks/
 
 contract_tests:
   command: TBD

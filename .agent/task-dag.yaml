@@ -229,9 +229,10 @@ tasks:
     allowed_paths:
       - contracts/module-a/**
       - tests/contracts/module-a/**
+      - modules/module-a/README.md
     forbidden_paths:
       - shared/**
-      - modules/**
+      - modules/module-a/ledger.py
       - tests/modules/**
       - contracts/module-b/**
       - scripts/**
@@ -242,6 +243,7 @@ tasks:
       - 删除 test_mock_is_standalone 及其参数化引用（该测试只为 mock 存在）
       - tests/contracts/module-a/test_ledger_contract.py 的 MOCK_PATH / mock 夹具一并清掉
       - 全仓 uv run pytest 0 skipped 且 exit 0
+      - modules/module-a/README.md 不再引用已删除的 mocks 路径，改为指向契约 implementation
     verify_cmds:
       - uv run pytest
       - uv run ruff check .

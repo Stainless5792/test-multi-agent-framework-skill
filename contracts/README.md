@@ -11,7 +11,7 @@ contracts/
 │   ├── v1.yaml            # 当前版本
 │   ├── v0.yaml            # 兼容窗口内的旧版本（可选）
 │   ├── CHANGELOG.md
-│   ├── mocks/             # 下游使用的 mock，必须与契约同源
+│   ├── mocks/             # 可选：上游合入前的下游替身，必须同源；合入后删
 │   └── proposals/         # 变更提案
 ```
 

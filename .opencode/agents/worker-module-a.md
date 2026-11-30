@@ -16,7 +16,7 @@ mode: primary
 1. 读 `AGENTS.md`、`.agent/file-ownership.md`、自己的契约、`docs/architecture/`。
 2. 在允许路径内实现契约声明的能力。
 3. 写测试：单元 + 契约（方法存在、错误码可触发）。
-4. 提供下游 mock：`contracts/module-a/mocks/ledger_service.py`，字段与错误码与契约同源。
+4. 下游 mock 是**可选脚手架**：只有下游在你的实现合入前就要开工时才提供（放在 `contracts/module-a/mocks/`，字段与错误码与契约同源）。你的实现合并进主线后，按提案删除 mock——mock 与实现并存视为缺陷。
 5. 跑 `verify_cmds`，记录命令与退出码。
 6. 提交并推自己的 `feature/<module>-<task-id>` 分支，开 PR，不合并。
 
