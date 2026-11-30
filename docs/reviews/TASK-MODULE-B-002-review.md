@@ -69,3 +69,14 @@ B 已脱离 `contracts/module-a/mocks/**`，且「删 mock 后 B 套件全绿」
    不阻塞本 PR；`sys_path` → `package` 迁移前必须完成。
 3. 合并由人决定，Agent 不合并。合并后 `TASK-MODULE-B-002` 置 `done`，
    `TASK-MODULE-A-004` 的 `blocked_by` 解除；派发 A-004 前先补「删 `mocks` 节」提案。
+## 事后复核补充（2026-11-30，PR #4 已合并 `dcb0436`）
+
+复核在合并后进行，结论不变（APPROVE），补记四条：
+
+| ID | 级别 | 问题 | 处置 |
+|---|---|---|---|
+| F2 | Low | 夹具写死契约路径 `contracts/module-a/v1.yaml`，与 B 契约 `implementation.requires[0].from` 是同一事实的第二份来源；A 契约升 v2 时两处会静默不同步 | 记入 `TASK-MODULE-B-004` backlog：从 `requires[0].from` 取路径，或加一条「两处一致」断言 |
+| F3 | Low | `importlib.import_module("ledger")` 把裸模块名放进进程级 `sys.modules`，若将来出现第二个同名模块会静默取错实现 | 记入 `TASK-MODULE-B-004`：加 `Path(module.__file__).is_relative_to(ROOT / module_path)` 断言（不要改 `spec_from_file_location`，会与「factory 写全名」的约定冲突） |
+| F4 | Info | B 的 unit 门禁现在执行 A 的真实实现，unit 与 integration 的失败面重叠（A 的行为变更会直接打红 B 的 unit） | 属方案 A 的既定取舍；不再改门禁，但评审时不要把 A 的回归误判成 B 的 |
+| F5 | Medium（流程） | 派发评审时目标漂移（简报写 `c97b32b`，实际 HEAD 已到 B-003 的 `cccb0e9`），门禁输出被算到了错误的任务上 | **已采纳为流程规则**：此后派发评审一律钉死 SHA 并在简报里注明「已合并/未合并」；A-004 / B-003 两份评审已按此执行 |
+| F6 | 重要 | A 的契约测试仍 `spec_from_file_location` 加载 mock，删目录会在 collection 阶段直接炸（不是 skip） | 已覆盖在 A-004 验收项里（`MOCK_PATH` / mock 夹具清掉），并在 PR #6 评审中专门核对 |
