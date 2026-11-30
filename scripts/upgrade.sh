@@ -101,12 +101,14 @@ manifest_path = ".agent/framework.json"
 old = {}
 old_agents = ""
 old_ver = ""
+old_diverged = set()
 if os.path.exists(manifest_path):
     try:
         m = json.load(open(manifest_path, encoding="utf-8"))
         old = m.get("files") or {}
         old_agents = m.get("agents_block") or ""
         old_ver = m.get("version") or ""
+        old_diverged = set(m.get("diverged") or [])
     except Exception:
         pass
 
@@ -130,6 +132,11 @@ for src, dst in pairs:
         actions.append(("same", dst, ""))
         continue
     old_hash = old.get(dst)
+    # 上一轮冲突时用户选择了本地版本：继续保留，直到 cur == new_hash 或 --force。
+    if dst in old_diverged and not force:
+        actions.append(("conflict", dst, "此前保留了本地版本，仍不覆盖（--force 可覆盖）"))
+        to_write.append((dst + ".framework-new", sp))
+        continue
     if old_hash and cur == old_hash:
         actions.append(("update", dst, ""))
         to_write.append((dst, sp))
@@ -140,7 +147,7 @@ for src, dst in pairs:
         actions.append(("forced", dst, "本地有改动，强制覆盖"))
         to_write.append((dst, sp))
     else:
-        actions.append(("conflict", dst, "本地有改动，保留原文件并写 .framework-new"))
+        actions.append(("conflict", dst, "本地有改动，保留原文件并写 .framework-new（记入 diverged）"))
         to_write.append((dst + ".framework-new", sp))
 
 # AGENTS.md 的 maf 段
@@ -234,10 +241,13 @@ if paths:
         print("WARN: 备份失败（%s），继续但请自行留底" % e)
 
 for dst, sp in to_write:
-    os.makedirs(os.path.dirname(dst) or ".", exist_ok=True)
-    shutil.copy2(sp, dst)
-    mode = os.stat(sp).st_mode
-    os.chmod(dst, mode)
+    parent = os.path.dirname(dst) or "."
+    os.makedirs(parent, exist_ok=True)
+    # 原子替换：upgrade.sh 自己也是受管文件，就地写入会让运行中的 bash 读到半截脚本。
+    tmp = dst + ".framework-tmp"
+    shutil.copy2(sp, tmp)
+    os.chmod(tmp, os.stat(sp).st_mode)
+    os.replace(tmp, dst)
 
 if agents_changed:
     txt = read("AGENTS.md") if os.path.exists("AGENTS.md") else "# 项目指令\n\n"
@@ -260,17 +270,25 @@ if ignore_missing:
         for x in ignore_missing:
             f.write(x + "\n")
 
-# 重算受管文件哈希（含冲突时保留原文件的情况）
+# files 记「上次同步的上游哈希」。冲突（保留本地）时不更新，改用 diverged 记住分歧；
+# 否则下一轮会命中 cur == old_hash，把本地版本当成未改动而静默覆盖。
+written = {dst for dst, _ in to_write if not dst.endswith(".framework-new")}
+diverged = sorted({d for s, d, _ in actions if s == "conflict"})
 final = {}
 for src, dst in pairs:
-    if os.path.exists(dst):
-        final[dst] = sha(dst)
+    if not os.path.exists(dst):
+        continue
+    if dst in written or sha(dst) == new_hashes.get(dst):
+        final[dst] = new_hashes[dst]
+    else:
+        final[dst] = old.get(dst, "")
 manifest = {
     "framework": "multi-agent-framework",
     "version": new_ver,
-    "agents_block": block_new_hash if agents_mode != "conflict" else old.get("_agents_block", ""),
+    "agents_block": block_new_hash if agents_mode != "conflict" else old_agents,
     "upgraded_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     "files": final,
+    "diverged": diverged,
 }
 json.dump(manifest, open(manifest_path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 
