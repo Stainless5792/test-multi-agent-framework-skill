@@ -1,13 +1,13 @@
 {
   "framework": "multi-agent-framework",
-  "version": "1.9.0",
+  "version": "2.25.0",
   "agents_block": "96f3c18e77624e483cbe513bc01c25d667f61f190f3b50327322eabc3c6cb00f",
-  "upgraded_at": "2026-11-30T03:35:34Z",
+  "upgraded_at": "2026-11-30T11:20:04Z",
   "files": {
     "scripts/contract-check.sh": "e8b41b671d1d60e5a1c52238b3b43cd706c94469698464928902dcfdacc4f4b0",
     "scripts/ownership-check.sh": "e101ea4356d0f5267353aadcf1dd16e92b4793987f374e11bfc9853ff12b086f",
     "scripts/integration-check.sh": "2aeaa629e4b7f1f532450f8a22e18b1cd1fe484eb9c544a98006c27c85c391ac",
-    "scripts/validate.sh": "2275f9a050a3e3cdf3f69d2d35765a07c15788454450082a4803462608cc7cf8",
+    "scripts/validate.sh": "e282781247c70aee968c1a7ff4f26eb47418f54c9b1164137a6e00947a731b46",
     "scripts/status.sh": "15ccc3a38ec191293ebd958c484a484cbfdb79be14d756ed7cce327d38c30759",
     "scripts/dashboard.sh": "2a5d13a2c9f1eb80c95affa7d5c6d17b104afc13ce5f4238ab881b9bca108f9c",
     "scripts/merge-ready.sh": "4c63e5ddc4f6839288e451882ad76fe0fadff41819b47e457bc0ca856cf089e3",
@@ -24,5 +24,9 @@
     "ci/gitlab-ci.yml": "ad8d9788bc6045bc8fc1fbed8f6cfdb2f31c1165d16e1147d969ddeed65ee6d7",
     "ci/github-actions.yml": "d576a772ac195a1ecf3614c3c08c9e7a56d76e8285229d54793725dc15b28a8a"
   },
-  "diverged": []
+  "diverged": [
+    "docs/contracts/contract-format.md",
+    "docs/protocol/agent-protocol.md",
+    "docs/protocol/task-state-machine.md"
+  ]
 }

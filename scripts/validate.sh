@@ -111,11 +111,24 @@ if not rows:
 # ---- task-dag ----
 LEGAL = {"backlog","analyzing","ready","in_progress","review","integration","done","blocked"}
 dag_p = ".agent/task-dag.yaml"
+LIST_FIELDS = ("deps","contracts","allowed_paths","forbidden_paths","acceptance","verify_cmds","deliverables")
 tasks = load(dag_p).get("tasks", []) if os.path.exists(dag_p) else []
 ids = {t.get("id") for t in tasks}
 for t in tasks:
     tid = t.get("id", "?")
     st = t.get("state")
+    for field in LIST_FIELDS:
+        value = t.get(field)
+        if value is None:
+            continue
+        if not isinstance(value, list):
+            fails.append(f"{tid}: {field} 必须是列表，实际是 {type(value).__name__}")
+            continue
+        for i, item in enumerate(value):
+            if not isinstance(item, str):
+                hint = "常见原因是内容里有引号加冒号加空格，被当成 YAML 流式映射；给整条加双引号即可"
+                fails.append(
+                    f"{tid}: {field}[{i}] 必须是字符串，实际被解析成 {type(item).__name__}：{item}；{hint}")
     if st not in LEGAL:
         fails.append(f"{tid}: 非法状态 {st}")
     for d in t.get("deps") or []:
