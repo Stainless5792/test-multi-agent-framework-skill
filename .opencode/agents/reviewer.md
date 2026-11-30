@@ -36,6 +36,18 @@ permissions:
     resource: ".venv/bin/python -m pytest *"
     effect: allow
   - action: shell
+    resource: "uv run pytest*"
+    effect: allow
+  - action: shell
+    resource: "uv run ruff check*"
+    effect: allow
+  - action: shell
+    resource: "uv run ruff format --check*"
+    effect: allow
+  - action: shell
+    resource: "uv run mypy*"
+    effect: allow
+  - action: shell
     resource: "git push*"
     effect: deny
   - action: shell
