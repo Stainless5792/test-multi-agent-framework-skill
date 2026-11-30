@@ -188,7 +188,7 @@ tasks:
     title: "module-b 夹具按 contract implementation.bootstrap 决定 sys.path 注入"
     module: module-b
     owner: worker-module-b
-    state: review
+    state: blocked
     deps: [TASK-MODULE-B-002]
     contracts: [contracts/module-b/v1.yaml, contracts/module-a/v1.yaml]
     allowed_paths:
@@ -216,7 +216,7 @@ tasks:
       - bash scripts/ownership-check.sh origin/main HEAD --owner worker-module-b
     deliverables: [branch, report]
     mock: { needed: false, path: null }
-    blocked_by: null
+    blocked_by: review report BLOCKED
     note: "来源：TASK-MODULE-B-002 评审 Medium F1。sys_path -> package 迁移（TASK-MODULE-A-002）前必须收口，否则「换实现只改契约字段」不成立。"
 
   - id: TASK-MODULE-A-004
