@@ -15,7 +15,8 @@ LEDGER_CONTRACT = ROOT / "contracts/module-a/v1.yaml"
 
 def _resolve_module(implementation: dict[str, Any]) -> Any:
     module_path = str(ROOT / implementation["module_path"])
-    if module_path not in sys.path:
+    bootstrap = implementation.get("bootstrap", "sys_path")
+    if bootstrap == "sys_path" and module_path not in sys.path:
         sys.path.insert(0, module_path)
     return importlib.import_module(implementation["factory"].split(":", 1)[0])
 
@@ -326,3 +327,45 @@ def test_c10_empty_account_yields_empty_items(service: Any, ledger: Any) -> None
     assert service.category_breakdown(account, **{"from": "2026-01-01", "to": "2026-01-31"}) == {
         "items": []
     }
+
+
+# --- TASK-MODULE-B-003：implementation.bootstrap 决定 sys.path 注入 ------------
+
+
+@pytest.mark.parametrize(
+    ("bootstrap", "expect_inserted"),
+    [("sys_path", True), ("package", False)],
+)
+def test_bootstrap_controls_sys_path_insertion(
+    monkeypatch: pytest.MonkeyPatch, bootstrap: str, expect_inserted: bool
+) -> None:
+    module_path = "synthetic/bootstrap-probe"
+    inserted_path = str(ROOT / module_path)
+    implementation: dict[str, Any] = {
+        "module_path": module_path,
+        "factory": "synthetic_mod:Synthetic",
+        "bootstrap": bootstrap,
+    }
+    monkeypatch.setattr(importlib, "import_module", lambda name: object())
+    while inserted_path in sys.path:
+        sys.path.remove(inserted_path)
+
+    _resolve_module(implementation)
+
+    assert (inserted_path in sys.path) is expect_inserted
+
+
+def test_missing_bootstrap_defaults_to_sys_path(monkeypatch: pytest.MonkeyPatch) -> None:
+    module_path = "synthetic/bootstrap-default-probe"
+    inserted_path = str(ROOT / module_path)
+    implementation: dict[str, Any] = {
+        "module_path": module_path,
+        "factory": "synthetic_mod:Synthetic",
+    }
+    monkeypatch.setattr(importlib, "import_module", lambda name: object())
+    while inserted_path in sys.path:
+        sys.path.remove(inserted_path)
+
+    _resolve_module(implementation)
+
+    assert inserted_path in sys.path
