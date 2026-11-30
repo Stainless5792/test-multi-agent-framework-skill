@@ -132,8 +132,5 @@ implementation:
   factory: "ledger:LedgerService"      # <import 名>:<类名>
   bootstrap: sys_path                  # 调用方需把 module_path 加入 sys.path
 
-mocks:
-  path: contracts/module-a/mocks/ledger_service.py
-
 contract_tests:
   command: uv run pytest tests/contracts/module-a

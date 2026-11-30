@@ -1,6 +1,6 @@
 """module-a 契约测试：方法存在、参数名与必填性、字段与错误码可达。
 
-同一套断言同时覆盖真实实现和供 module-b 使用的 Mock。
+同一套断言钉住真实实现（`implementation` 解析出的 LedgerService）。
 
 契约用 `yaml.safe_load` 直接读 `contracts/module-a/v1.yaml`（dev 依赖已含 pyyaml）。
 `test_contract_loader_reads_the_real_file` 与各 `*_declares_*` 断言把契约的
@@ -11,9 +11,7 @@
 from __future__ import annotations
 
 import importlib
-import importlib.util
 import inspect
-import re
 import sys
 import uuid
 from collections.abc import Callable
@@ -27,7 +25,6 @@ import yaml  # type: ignore[import-untyped]  # dev 组有 pyyaml，无 types-PyY
 REPO_ROOT = Path(__file__).resolve().parents[3]
 CONTRACT_PATH = REPO_ROOT / "contracts" / "module-a" / "v1.yaml"
 MODULE_A_DIR = REPO_ROOT / "modules" / "module-a"
-MOCK_PATH = REPO_ROOT / "contracts" / "module-a" / "mocks" / "ledger_service.py"
 
 if str(MODULE_A_DIR) not in sys.path:
     sys.path.insert(0, str(MODULE_A_DIR))
@@ -44,23 +41,13 @@ def _load_contract(path: Path) -> dict:
     return data
 
 
-def _load_mock() -> ModuleType:
-    spec = importlib.util.spec_from_file_location("module_a_mock_ledger_service", MOCK_PATH)
-    assert spec is not None and spec.loader is not None, f"无法加载 Mock: {MOCK_PATH}"
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
 @pytest.fixture(scope="session")
 def contract() -> dict:
     return _load_contract(CONTRACT_PATH)
 
 
-@pytest.fixture(scope="session", params=["real", "mock"])
-def ledger(request: pytest.FixtureRequest) -> ModuleType:
-    if request.param == "mock":
-        return _load_mock()
+@pytest.fixture(scope="session")
+def ledger() -> ModuleType:
     return importlib.import_module("ledger")
 
 
@@ -237,15 +224,6 @@ def test_error_tables_match_contract(contract: dict, ledger: ModuleType) -> None
     for code, spec in codes.items():
         assert ledger.ERROR_HTTP_STATUS[code] == spec["http"]
         assert ledger.ERROR_RETRYABLE[code] is spec["retryable"]
-
-
-def test_mock_is_standalone(ledger: ModuleType) -> None:
-    assert ledger.__file__ is not None
-    path = Path(ledger.__file__)
-    if path.parent.name != "mocks":
-        pytest.skip("该断言只针对 Mock")
-    source = path.read_text(encoding="utf-8")
-    assert re.search(r"^\s*(from|import)\s+modules\b", source, re.MULTILINE) is None
 
 
 # 提案 20261127-entrypoint.md（已受理，方案 A）：入口由契约 implementation 唯一决定。
