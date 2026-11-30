@@ -285,3 +285,35 @@ tasks:
     mock: { needed: false, path: null }
     blocked_by: null
     note: "来源：TASK-MODULE-B-002 事后复核 F2/F3（Low）。不阻塞任何合并，排在 A-004 与 B-003 之后。"
+
+  - id: TASK-MODULE-B-005
+    title: "module-b 合并两份契约加载器，收口 bootstrap 与清理逻辑"
+    module: module-b
+    owner: worker-module-b
+    state: backlog
+    deps: [TASK-MODULE-B-003]
+    contracts: [contracts/module-b/v1.yaml, contracts/module-a/v1.yaml]
+    allowed_paths:
+      - tests/modules/module-b/**
+      - tests/contracts/module-b/**
+    forbidden_paths:
+      - shared/**
+      - modules/module-a/**
+      - modules/module-b/**
+      - contracts/**
+      - scripts/**
+      - .agent/**
+    acceptance:
+      - 只保留一份「按 implementation 解析并注入」的加载器，tests/contracts/module-b 复用它，不再各自实现
+      - 未知 bootstrap 值显式报错（不再静默落到 import_module）
+      - 注入的 sys.path 条目在用例结束后清理（try/finally 或 fixture），不残留进程级状态
+      - 全仓 uv run pytest 0 skipped 且 exit 0
+    verify_cmds:
+      - uv run pytest
+      - uv run ruff check .
+      - uv run mypy .
+      - bash scripts/ownership-check.sh origin/main HEAD --owner worker-module-b
+    deliverables: [branch, report]
+    mock: { needed: false, path: null }
+    blocked_by: "必须在 TASK-MODULE-A-002（bootstrap 从 sys_path 迁到 package）之前完成"
+    note: "来源：TASK-MODULE-B-003 评审 F1（Medium）+ F2/F4/F5。两份加载器已开始分叉，A-002 前必须合一。"
