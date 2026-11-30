@@ -109,7 +109,7 @@ tasks:
       - pyproject.toml
     acceptance:
       - 契约声明业务错误载体：异常暴露 code / http_status / retryable，code 取值域为 error_codes 的键，异常类名不是契约事实
-      - 契约声明 from 关键字参数的调用形态（list_entries(**{"from": ...}) 与 from_ 别名等价）
+      - "契约声明 from 关键字参数的调用形态（list_entries(**{\"from\": ...}) 与 from_ 别名等价）"
       - 契约测试锁死上述两条，删掉任一实现即变红
     verify_cmds:
       - uv run pytest tests/contracts/module-a tests/modules/module-a
