@@ -24,7 +24,15 @@ def _resolve_module(implementation: dict[str, Any]) -> Any:
     module_path = str(ROOT / implementation["module_path"])
     if module_path not in sys.path:
         sys.path.insert(0, module_path)
-    return importlib.import_module(implementation["factory"].split(":", 1)[0])
+    module = importlib.import_module(implementation["factory"].split(":", 1)[0])
+    module_file = getattr(module, "__file__", None)
+    assert module_file is not None, f"resolved module {module.__name__!r} has no __file__"
+    module_root = (ROOT / implementation["module_path"]).resolve()
+    assert Path(module_file).resolve().is_relative_to(module_root), (
+        f"resolved module {module.__name__!r} at {module_file!r} is not under "
+        f"implementation.module_path {str(module_root)!r}"
+    )
+    return module
 
 
 @pytest.fixture(scope="module")

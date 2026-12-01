@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import importlib
 import sys
+import types
 from pathlib import Path
 from typing import Any
 
@@ -10,7 +11,7 @@ import yaml  # type: ignore[import-untyped]
 
 ROOT = Path(__file__).resolve().parents[3]
 REPORT_DIR = ROOT / "modules/module-b"
-LEDGER_CONTRACT = ROOT / "contracts/module-a/v1.yaml"
+CONTRACT_PATH = ROOT / "contracts/module-b/v1.yaml"
 
 
 def _resolve_module(implementation: dict[str, Any]) -> Any:
@@ -18,12 +19,22 @@ def _resolve_module(implementation: dict[str, Any]) -> Any:
     bootstrap = implementation.get("bootstrap", "sys_path")
     if bootstrap == "sys_path" and module_path not in sys.path:
         sys.path.insert(0, module_path)
-    return importlib.import_module(implementation["factory"].split(":", 1)[0])
+    module = importlib.import_module(implementation["factory"].split(":", 1)[0])
+    module_file = getattr(module, "__file__", None)
+    assert module_file is not None, f"resolved module {module.__name__!r} has no __file__"
+    module_root = (ROOT / implementation["module_path"]).resolve()
+    assert Path(module_file).resolve().is_relative_to(module_root), (
+        f"resolved module {module.__name__!r} at {module_file!r} is not under "
+        f"implementation.module_path {str(module_root)!r}"
+    )
+    return module
 
 
 def _load_ledger_class() -> Any:
-    contract = yaml.safe_load(LEDGER_CONTRACT.read_text(encoding="utf-8"))
-    implementation = contract["implementation"]
+    contract = yaml.safe_load(CONTRACT_PATH.read_text(encoding="utf-8"))
+    upstream_contract_path = (ROOT / contract["implementation"]["requires"][0]["from"]).resolve()
+    upstream = yaml.safe_load(upstream_contract_path.read_text(encoding="utf-8"))
+    implementation = upstream["implementation"]
     module = _resolve_module(implementation)
     return getattr(module, implementation["factory"].split(":", 1)[1])
 
@@ -47,6 +58,19 @@ def ledger() -> Any:
 @pytest.fixture
 def service(report_module: Any, ledger: Any) -> Any:
     return report_module.ReportService(ledger)
+
+
+def test_resolve_module_rejects_shadowed_bare_module_name(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    shadow = tmp_path / "ledger.py"
+    shadow.write_text("", encoding="utf-8")
+    fake = types.ModuleType("ledger")
+    fake.__file__ = str(shadow)
+    monkeypatch.setitem(sys.modules, "ledger", fake)
+
+    with pytest.raises(AssertionError, match="implementation.module_path"):
+        _resolve_module({"module_path": "modules/module-a", "factory": "ledger:LedgerService"})
 
 
 class _ExplodingLedger:
