@@ -223,7 +223,7 @@ tasks:
     title: "删除 contracts/module-a/mocks（上游实现已合入，mock 与实现并存违反协议）"
     module: module-a
     owner: worker-module-a
-    state: review
+    state: integration
     deps: [TASK-MODULE-B-002]
     contracts: [contracts/module-a/v1.yaml]
     allowed_paths:
