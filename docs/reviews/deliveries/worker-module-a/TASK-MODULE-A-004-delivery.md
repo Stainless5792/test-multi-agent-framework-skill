@@ -15,7 +15,7 @@ VERIFY:
   bash scripts/contract-check.sh --base origin/main  exit=0  契约: 2 份，失败 0
   bash scripts/ownership-check.sh origin/main HEAD --owner worker-module-a  exit=0  全部 5 个文件都在所有权范围内（含 2 删除，owner=worker-module-a）
   uv run ruff format --check .  exit=0  7 files already formatted
-CROSS-MODULE: worker-module-b 唯一消费者依赖 contracts/module-a/v1.yaml 的 methods/types/error_codes/error_surface/implementation；mocks 非接口约定。前置 TASK-MODULE-B-002 已合并（inbox：删 mock 后 B 套件 43 passed，由 orchestrator 复现）；本分支全仓 uv run pytest 含 tests/modules/module-b + tests/contracts/module-b 共 117 passed，未改 contracts/module-b/**、modules/**、shared/**
+CROSS-MODULE: worker-module-b 唯一消费者依赖 contracts/module-a/v1.yaml 的 methods/types/error_codes/error_surface/implementation；mocks 非接口约定。前置 TASK-MODULE-B-002 已合并（inbox：删 mock 后 B 套件 43 passed，由 orchestrator 复现）；本分支全仓 uv run pytest 含 tests/modules/module-b + tests/contracts/module-b 共 117 passed，未改 contracts/module-b/**、modules/module-b/**、shared/**（本分支仅改 modules/module-a/README.md，用于清理指向已删 mock 的过期文案）
 RISKS: 未跑 scripts/merge-ready.sh / integration-check.sh（本任务 verify_cmds 未要求；quality-gates integration=TBD）；未 push、未开 PR（需用户明确确认）；orchestrator-owned 文件中历史/模板提及 mocks 未改（contracts/_contract-template.yaml、contracts/README.md、docs/architecture/dependency-graph.md、contracts/module-b/** 历史提案、CHANGELOG 历史条目）；historical proposals 20261127-* 不改。heartbeat .agent/workers/worker-module-a.json git-ignored，未入 diff
 READY_FOR_REVIEW: yes
 
