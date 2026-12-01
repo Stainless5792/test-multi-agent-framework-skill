@@ -125,12 +125,13 @@ versioning:
   strategy: semver_method
   deprecation_window: 1_release
 
-# 下游接入方式由本块唯一决定（提案 proposals/20261127-entrypoint.md，方案 A）。
+# 下游接入方式由本块唯一决定（提案 proposals/20261127-entrypoint.md，方案 A；
+# TASK-MODULE-A-002 走方案 B2：modules/module_a 为常规可导入包）。
 # factory 必须写成 <import 名>:<类名>，不允许下游猜模块名。
+# module_path 是相对仓库根的常规包路径，仓库根在 sys.path 上即可直接 import，无需 bootstrap。
 implementation:
-  module_path: modules/module-a        # 相对仓库根
-  factory: "ledger:LedgerService"      # <import 名>:<类名>
-  bootstrap: sys_path                  # 调用方需把 module_path 加入 sys.path
+  module_path: modules                 # 相对仓库根；其下 module_a 为常规包
+  factory: "module_a:LedgerService"    # <import 名>:<类名>
 
 contract_tests:
   command: uv run pytest tests/contracts/module-a

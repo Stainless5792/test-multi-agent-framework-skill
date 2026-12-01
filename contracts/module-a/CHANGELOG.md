@@ -1,7 +1,7 @@
 # module-a 契约变更记录
 
 版本策略见 `docs/contracts/contract-format.md`（`semver_method`）。版本号仍是 `v1`，
-文件名不变；五次变更都是 additive / minor，无 breaking。
+文件名不变；六次变更都是 additive / minor，无 breaking。
 
 ## v1（文件名不变）
 
@@ -12,6 +12,7 @@
 | 2026-11-27 | [`proposals/20261127-create-account-semantics.md`](proposals/20261127-create-account-semantics.md) | accepted（additive / minor） | 新增 `create_account.semantics`：`name` 去空白、唯一性范围（同一实例内 + 跨币种）、`currency` 不做大小写归一化、校验顺序 `name → currency → 重名`、生成字段、必填值缺失抛 `ValueError` |
 | 2026-11-27 | [`proposals/20261127-error-surface.md`](proposals/20261127-error-surface.md) | accepted（orchestrator 预批，additive / minor） | 新增顶层 `error_surface`：业务失败以 `exception` 交付，异常必须暴露 `code` / `http_status` / `retryable`，`code` 取值域就是 `error_codes`，**类名不是契约事实**；`list_entries.semantics.from_parameter` 声明 `**{"from": d}` 与 `from_=d` 等价 |
 | 2026-11-30 | [`proposals/20261130-remove-mocks.md`](proposals/20261130-remove-mocks.md) | accepted（orchestrator, additive / minor） | 删除顶层 `mocks` 节与 `contracts/module-a/mocks/`（上游实现已合入、`worker-module-b` 已按 `implementation` 接入真实实现，mock 与实现并存违反协议）；方法签名、类型、枚举、错误码与语义不变 |
+| 2026-12-01 | [`proposals/20261127-entrypoint.md`](proposals/20261127-entrypoint.md)（方案 B2，TASK-MODULE-A-002） | accepted（worker-module-a, additive / minor） | `implementation.module_path` 改为 `modules`、`factory` 改为 `module_a:LedgerService`；移除 `implementation.bootstrap`；实现改为常规可导入包 `modules/module_a/`（`from modules.module_a.ledger import LedgerService`），无 `sys.path` 注入、无裸模块名；方法签名、类型、枚举、错误码与语义不变 |
 
 ### 兼容性
 
@@ -32,7 +33,4 @@
 
 ### 未排期
 
-- `TASK-MODULE-A-002`（backlog）：把实现改成可导入包 `modules/module_a/`，
-  届时 `implementation.module_path` 改为 `modules`、`factory` 改为
-  `module_a:LedgerService`。触发条件：module-a 出现第二个实现文件，或 module-b
-  集成测试落地前。
+- 无。

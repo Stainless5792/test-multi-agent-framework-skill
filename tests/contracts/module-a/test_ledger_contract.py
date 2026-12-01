@@ -24,10 +24,10 @@ import yaml  # type: ignore[import-untyped]  # dev 组有 pyyaml，无 types-PyY
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 CONTRACT_PATH = REPO_ROOT / "contracts" / "module-a" / "v1.yaml"
-MODULE_A_DIR = REPO_ROOT / "modules" / "module-a"
 
-if str(MODULE_A_DIR) not in sys.path:
-    sys.path.insert(0, str(MODULE_A_DIR))
+# 仓库根放入 sys.path 以导入常规包 modules.module_a；不注入 modules/module-a，无裸模块名。
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
 # Python 里 from 是关键字，实现用 from_ 承接契约参数 from。
 ALIASES = {"from_": "from"}
@@ -48,7 +48,7 @@ def contract() -> dict:
 
 @pytest.fixture(scope="session")
 def ledger() -> ModuleType:
-    return importlib.import_module("ledger")
+    return importlib.import_module("modules.module_a.ledger")
 
 
 def _methods(contract: dict) -> list[dict]:
@@ -226,7 +226,7 @@ def test_error_tables_match_contract(contract: dict, ledger: ModuleType) -> None
         assert ledger.ERROR_RETRYABLE[code] is spec["retryable"]
 
 
-# 提案 20261127-entrypoint.md（已受理，方案 A）：入口由契约 implementation 唯一决定。
+# 提案 20261127-entrypoint（方案 B2，TASK-MODULE-A-002）：入口由契约 implementation 唯一决定。
 def test_contract_declares_implementation_entrypoint(contract: dict) -> None:
     implementation = contract.get("implementation")
     assert isinstance(implementation, dict), "契约缺少 implementation 块"
@@ -235,7 +235,9 @@ def test_contract_declares_implementation_entrypoint(contract: dict) -> None:
     module_name, _, attr = factory.partition(":")
     assert module_name and attr, f"factory 必须写成 <import 名>:<类名>: {factory!r}"
     assert implementation.get("module_path"), "implementation.module_path 不能为空"
-    assert implementation.get("bootstrap") == "sys_path"
+    assert implementation["module_path"] == "modules"
+    assert factory == "module_a:LedgerService"
+    assert "bootstrap" not in implementation, "常规可导入包不再需要 bootstrap"
 
 
 def test_contract_declares_semantics_for_stateful_methods(contract: dict) -> None:
@@ -274,11 +276,10 @@ def test_implementation_entrypoint_resolves(contract: dict) -> None:
     implementation = contract["implementation"]
     module_path = (REPO_ROOT / implementation["module_path"]).resolve()
     assert module_path.is_dir(), f"implementation.module_path 不存在: {module_path}"
-    if str(module_path) not in sys.path:
-        sys.path.insert(0, str(module_path))
 
     module_name, _, attr = implementation["factory"].partition(":")
-    module = importlib.import_module(module_name)
+    # 无 sys.path 注入：仓库根在 sys.path 上，module_path + factory 直接 import。
+    module = importlib.import_module(f"{module_path.name}.{module_name}")
     assert module.__file__ is not None
     assert Path(module.__file__).resolve().is_relative_to(module_path), (
         f"factory 解析到的模块不在 module_path 下: {module.__file__}"

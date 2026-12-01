@@ -1,23 +1,26 @@
-"""module-a 单元测试夹具。"""
+"""module-a 单元测试夹具。
+
+仓库根放入 sys.path 以导入常规包 ``modules.module_a``；不注入 ``modules/module-a``，无裸模块名。
+"""
 
 from __future__ import annotations
 
-import importlib
 import sys
 from pathlib import Path
 from types import ModuleType
 
 import pytest
 
-MODULE_A_DIR = Path(__file__).resolve().parents[3] / "modules" / "module-a"
+REPO_ROOT = Path(__file__).resolve().parents[3]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
-if str(MODULE_A_DIR) not in sys.path:
-    sys.path.insert(0, str(MODULE_A_DIR))
+from modules.module_a import ledger as ledger_module  # noqa: E402
 
 
 @pytest.fixture(scope="session")
 def ledger() -> ModuleType:
-    return importlib.import_module("ledger")
+    return ledger_module
 
 
 @pytest.fixture()
