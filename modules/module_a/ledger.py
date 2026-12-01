@@ -3,7 +3,7 @@
 入口：``LedgerService``。方法返回与契约同名的普通 dict（Account / Entry / Balance），
 失败时抛 ``LedgerError``，其 ``code`` 只能是契约 error_codes 中的键。
 
-导入方式：把 ``modules/module-a`` 放到 ``sys.path`` 后 ``import ledger``。
+导入方式：``from modules.module_a.ledger import LedgerService``（仓库根在 ``sys.path`` 上）。
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """module-a 账目域 LedgerService 单元测试。
 
-行为依据 contracts/module-a/v1.yaml 与 modules/module-a/README.md。
+行为依据 contracts/module-a/v1.yaml。
 每个测试只验证一个可观察行为。
 """
 
