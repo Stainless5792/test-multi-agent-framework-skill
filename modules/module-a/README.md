@@ -77,10 +77,9 @@ entries = service.list_entries(account_id=account["id"], **{"from": "2026-01-01"
 契约 `error_surface` 规定：业务失败以异常交付，消费者只依赖
 `code` / `http_status` / `retryable` 三个属性与 `code` 的取值域。
 
-- 业务失败 → 异常对象（本实现是 `LedgerError`，mock 是自己的同名类），
-  `code` 只取契约 `error_codes` 的 6 个键。
+- 业务失败 → 异常对象（本实现是 `LedgerError`），`code` 只取契约 `error_codes` 的 6 个键。
 - **类名不是契约事实**：不要写 `except LedgerError` / `isinstance(...)` 分支，
-  按 `hasattr` + `code` 判断；mock 与真实实现的类不同。
+  按 `hasattr` + `code` 判断；契约不承诺异常类型，实现可以换类名。
 - **必填值缺失 / 违反契约已声明的类型** → `ValueError`，不进 `error_codes`。
   例如 `create_account(name="")`（必填值缺失）、`kind` 非枚举、日期格式非法、
   `limit <= 0`。`create_account` 的 `name` 与 `record_entry` 的可选 `category`
@@ -89,8 +88,11 @@ entries = service.list_entries(account_id=account["id"], **{"from": "2026-01-01"
 
 ## 下游
 
-`worker-module-b` 并行开发时使用 `contracts/module-a/mocks/ledger_service.py`，
-它与契约的公开面、字段和错误码一致，可独立加载。真实实现接入后按协议删除 Mock。
+下游（`worker-module-b`）按 `contracts/module-a/v1.yaml` 的 `implementation` 字段接入
+真实实现：把 `module_path` 加入 `sys.path`，按 `factory`（`<import 名>:<类名>`）
+经 `importlib` 取类并实例化。完整写法见上文「入口」。
+
+契约已不再声明 mock（`TASK-MODULE-A-004` 移除了 mock 相关声明与文件），下游没有可依赖的 mock。
 
 ## 提案与变更记录
 
